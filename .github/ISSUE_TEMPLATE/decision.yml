@@ -1,0 +1,37 @@
+name: Decision
+description: A design choice or resolution of a paper gap, recorded as a decision record
+labels: [decision]
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: The problem and why a decision is needed.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: Paper section, gap, or supervisor brief this comes from.
+  - type: textarea
+    id: options
+    attributes:
+      label: Options considered
+      value: |
+        1. 
+        2. 
+    validations:
+      required: true
+  - type: textarea
+    id: decision
+    attributes:
+      label: Decision
+      description: Fill in once agreed.
+  - type: textarea
+    id: consequences
+    attributes:
+      label: Consequences
+  - type: markdown
+    attributes:
+      value: Once decided, add a record to `docs/decisions/` and link it here before closing.

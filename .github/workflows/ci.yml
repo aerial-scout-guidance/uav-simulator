@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+
+      - name: Install
+        id: install
+        run: uv sync --locked
+
+      - name: Ruff lint
+        run: uv run ruff check --output-format=github .
+
+      - name: Ruff format
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: uv run ruff format --check .
+
+      - name: Pyrefly
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: uv run pyrefly check
+
+      - name: Docstrings (pydoclint)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: uv run pydoclint src
+
+      - name: Tests and coverage
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: uv run pytest -n auto -m "not render"

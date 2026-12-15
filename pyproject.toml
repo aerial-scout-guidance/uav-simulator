@@ -1,14 +1,167 @@
 [project]
-name = "uav-simulator"
+name = "uavsim"
 version = "0.1.0"
-description = "UAV sim with RL-based detection framework"
+description = "UAV simulator and learning framework for escape-maneuver selection"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = []
 
-[project.scripts]
-uav-simulator = "uav_simulator:main"
+[dependency-groups]
+dev = [
+    "hypothesis>=6.175.0",
+    "import-linter>=2.17",
+    "pydoclint>=0.12.0",
+    "pyrefly>=1.5.3",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "pytest-timeout>=2.4.0",
+    "pytest-xdist>=3.9.0",
+    "ruff>=0.17.7",
+]
 
 [build-system]
 requires = ["uv_build>=0.12.17,<0.13.0"]
 build-backend = "uv_build"
+
+# ==============================================================================
+# TESTING (PYTEST + COVERAGE)
+# ==============================================================================
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--strict-config",
+    "--import-mode=importlib",
+    "--cov=uavsim",
+    "--cov-report=term-missing:skip-covered",
+    "--durations=10",
+]
+timeout = 120
+filterwarnings = ["error"]
+markers = [
+    "slow: long rollouts or heavy computation",
+    "render: needs a window or an OpenGL context",
+    "training: short smoke runs of learning code",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["uavsim"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    '^\s*\.\.\.$',             # Protocol and overload bodies
+]
+
+# ==============================================================================
+# LINTING AND FORMATTING (RUFF)
+# ==============================================================================
+
+[tool.ruff]
+line-length = 88
+extend-exclude = ["docs/"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "F",    # pyflakes
+    "I",    # isort
+    "B",    # flake8-bugbear
+    "UP",   # pyupgrade
+    "SIM",  # flake8-simplify
+    "D",    # pydocstyle
+    "RUF",  # ruff-specific rules
+    "N",    # pep8-naming
+    "PL",   # pylint
+    "ARG",  # flake8-unused-arguments
+    "ERA",  # eradicate
+    "TID",  # tidy imports
+    "EM",   # error messages
+    "TRY",  # tryceratops
+    "G",    # flake8-logging-format
+    "PTH",  # flake8-use-pathlib
+    "C4",   # flake8-comprehensions
+    "A",    # flake8-builtins
+    "DTZ",  # flake8-datetimez
+    "S",    # flake8-bandit
+    "ISC",  # flake8-implicit-str-concat
+    "NPY",  # numpy-specific rules (incl. legacy global np.random)
+    "ANN",  # missing type annotations
+    "PT",   # flake8-pytest-style
+    "RET",  # flake8-return
+    "PIE",  # flake8-pie
+    "PERF", # perflint
+    "T20",  # print statements
+]
+ignore = [
+    "E501",    # Line length (handled by formatter)
+    "PLR0913", # Too many arguments in function definition
+    "ANN401",  # Any is sometimes the honest type
+]
+fixable = ["ALL"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = [
+    "D",       # No docstrings in tests
+    "ANN",     # No annotations required in tests
+    "S101",    # Allow 'assert' in tests
+    "PLR2004", # Allow magic values in tests
+    "ARG",     # Allow unused args (fixtures) in tests
+]
+"__init__.py" = ["D104"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"random".msg = "Use the seeded np.random.Generator from World (Determinism)."
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+
+# ==============================================================================
+# DOCSTRING CONSISTENCY (PYDOCLINT)
+# ==============================================================================
+
+[tool.pydoclint]
+style = "google"
+arg-type-hints-in-docstring = false
+check-return-types = false
+check-yield-types = false
+
+# ==============================================================================
+# TYPE CHECKING (PYREFLY)
+# ==============================================================================
+
+[tool.pyrefly]
+project-includes = ["src", "tests"]
+untyped-def-behavior = "check-and-infer-return-any"
+
+[tool.pyrefly.errors]
+implicit-any = true
+untyped-import = true
+implicitly-defined-attribute = "error"
+possibly-uninitialized-attribute = "error"
+non-exhaustive-match = "error"
+deprecated = "error"
+redundant-cast = "error"
+redundant-condition = "error"
+unnecessary-comparison = "error"
+unused-ignore = "error"
+
+# ==============================================================================
+# ARCHITECTURE (IMPORT-LINTER)
+# ==============================================================================
+
+[tool.importlinter]
+root_packages = ["uavsim"]
+include_external_packages = true

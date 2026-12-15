@@ -1,6 +1,7 @@
-# NNNN. Title
+# ADR-NNNN. Title
 
-- **Status:** proposed | accepted | superseded by NNNN
+- **Status:** proposed | accepted | superseded by ADR-NNNN
+- **Supersedes:** ADR-NNNN (omit if none)
 - **Date:** YYYY-MM-DD
 - **Issue:** #
 - **Source:** paper / section / gap, supervisor brief, or internal

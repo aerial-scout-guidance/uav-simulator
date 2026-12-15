@@ -34,4 +34,4 @@ body:
       label: Consequences
   - type: markdown
     attributes:
-      value: Once decided, add a record to `docs/decisions/` and link it here before closing.
+      value: Once decided, add a record to `docs/decisions/` and link it here as `ADR-NNNN` before closing. PRs implementing it list it in their *Decisions* section.

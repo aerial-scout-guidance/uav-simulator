@@ -1,0 +1,24 @@
+name: Supervisor question
+description: An open question that needs an answer from the supervisors
+labels: [supervisor]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+    validations:
+      required: true
+  - type: textarea
+    id: blocks
+    attributes:
+      label: What it blocks
+      description: Link blocked issues with *Blocked by* as well.
+  - type: textarea
+    id: proposals
+    attributes:
+      label: Proposed answers
+  - type: textarea
+    id: answer
+    attributes:
+      label: Answer
+      description: Fill in after the meeting; link the Discussions thread or decision record.

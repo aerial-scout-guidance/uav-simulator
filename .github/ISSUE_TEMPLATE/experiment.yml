@@ -1,0 +1,36 @@
+name: Experiment
+description: A training or evaluation run whose results matter
+labels: [experiment]
+body:
+  - type: textarea
+    id: hypothesis
+    attributes:
+      label: Hypothesis
+      description: What you expect and why.
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Setup
+      description: Method, scenario, config file, commit.
+    validations:
+      required: true
+  - type: input
+    id: seeds
+    attributes:
+      label: Seeds / evaluation set
+  - type: textarea
+    id: metrics
+    attributes:
+      label: Metrics
+  - type: input
+    id: run
+    attributes:
+      label: Run location
+      description: Run name and where logs and checkpoints are stored.
+  - type: textarea
+    id: result
+    attributes:
+      label: Result and conclusions
+      description: Fill in after the run.

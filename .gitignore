@@ -1,3 +1,9 @@
+# Custom .gitignore for UAV Simulator project
+.DS_Store
+assets/internal/*
+CLAUDE.md
+AGENTS.md
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]

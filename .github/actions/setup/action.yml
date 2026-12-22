@@ -1,0 +1,19 @@
+name: Set up uv environment
+description: Install uv and sync the locked environment.
+
+inputs:
+  dev-only:
+    description: Install only the dev tools group, without the project and its dependencies.
+    required: false
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        enable-cache: true
+
+    - name: Sync environment
+      shell: bash
+      run: uv sync --locked ${{ inputs.dev-only == 'true' && '--only-group dev' || '' }}

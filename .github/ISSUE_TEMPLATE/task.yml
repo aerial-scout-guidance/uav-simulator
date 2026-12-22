@@ -30,5 +30,5 @@ body:
   - type: markdown
     attributes:
       value: |
-        **Definition of Done:** merged into `develop` with green CI, tests where meaningful, decisions recorded in `docs/decisions/`.
+        **Definition of Done:** merged into `main` with green CI, tests where meaningful, decisions recorded in `docs/decisions/`.
         Link blocking issues with *Blocked by* in the issue sidebar.

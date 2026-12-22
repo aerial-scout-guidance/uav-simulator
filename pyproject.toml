@@ -3,6 +3,8 @@ name = "uavsim"
 version = "0.1.0"
 description = "UAV simulator and learning framework for escape-maneuver selection"
 readme = "README.md"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE"]
 requires-python = ">=3.13"
 dependencies = []
 

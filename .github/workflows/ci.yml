@@ -61,9 +61,20 @@ jobs:
       - name: Pyrefly
         run: uv run pyrefly check
 
+  architecture:
+    name: Import rules
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - name: Import linter
+        run: uv run lint-imports
+
   tests:
     name: Tests and coverage
-    needs: [lint, docstrings, types]
+    needs: [lint, docstrings, types, architecture]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

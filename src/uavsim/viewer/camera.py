@@ -7,8 +7,7 @@ import pyray as rl
 from uavsim.viewer.axes import to_raylib_axes
 
 FIELD_OF_VIEW_DEG = 45.0
-RADIANS_PER_PIXEL = 0.005
-ZOOM_PER_WHEEL_STEP = 0.9
+ZOOM_PER_STEP = 0.9
 MIN_DISTANCE = 10.0
 MAX_DISTANCE = 1000.0
 MIN_ELEVATION = math.radians(5.0)
@@ -49,24 +48,23 @@ class OrbitCamera:
             z + self._distance * math.sin(self._elevation),
         )
 
-    def drag(self, right: float, down: float) -> None:
-        """Turn the camera so that the scene follows the mouse.
+    def orbit(self, right: float, up: float) -> None:
+        """Move the camera around the target; the height angle is limited.
 
         Args:
-            right: Mouse movement to the right in pixels.
-            down: Mouse movement down in pixels.
+            right: Angle to move to the right in radians.
+            up: Angle to move up in radians.
         """
-        self._azimuth -= right * RADIANS_PER_PIXEL
-        elevation = self._elevation + down * RADIANS_PER_PIXEL
-        self._elevation = min(max(elevation, MIN_ELEVATION), MAX_ELEVATION)
+        self._azimuth += right
+        self._elevation = min(max(self._elevation + up, MIN_ELEVATION), MAX_ELEVATION)
 
     def zoom(self, steps: float) -> None:
         """Move the camera closer to the target or away from it.
 
         Args:
-            steps: Mouse wheel steps; positive values move the camera closer.
+            steps: Zoom steps, one per mouse wheel notch; positive values move the camera closer.
         """
-        distance = self._distance * ZOOM_PER_WHEEL_STEP**steps
+        distance = self._distance * ZOOM_PER_STEP**steps
         self._distance = min(max(distance, MIN_DISTANCE), MAX_DISTANCE)
 
     def build_camera(self) -> rl.Camera3D:

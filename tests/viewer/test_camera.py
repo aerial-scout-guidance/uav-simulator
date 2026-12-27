@@ -15,17 +15,17 @@ def test_starts_south_of_target_and_above_it() -> None:
     assert z > 5.0
 
 
-def test_dragging_right_moves_camera_west() -> None:
+def test_orbiting_right_moves_camera_east() -> None:
     camera = OrbitCamera(100.0)
-    camera.drag(right=50.0, down=0.0)
+    camera.orbit(right=0.2, up=0.0)
 
-    assert camera.position[0] < 0.0
+    assert camera.position[0] > 0.0
 
 
-@pytest.mark.parametrize("down", [-10_000.0, 10_000.0])
-def test_camera_stays_above_ground_and_keeps_distance(down: float) -> None:
+@pytest.mark.parametrize("up", [-10.0, 10.0])
+def test_camera_stays_above_ground_and_keeps_distance(up: float) -> None:
     camera = OrbitCamera(100.0)
-    camera.drag(right=30.0, down=down)
+    camera.orbit(right=0.3, up=up)
 
     assert 0.0 < camera.position[2] < 100.0
     assert math.hypot(*camera.position) == pytest.approx(100.0)

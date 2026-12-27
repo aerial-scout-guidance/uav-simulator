@@ -5,6 +5,7 @@ import logging
 import pyray as rl
 
 from uavsim.viewer.camera import OrbitCamera
+from uavsim.viewer.controls.base import Controls
 
 WINDOW_TITLE = "UAV simulator"
 GRID_CELLS = 20
@@ -19,6 +20,7 @@ class SimulatorWindow:
     def __init__(
         self,
         camera: OrbitCamera,
+        controls: Controls,
         width: int = 1280,
         height: int = 720,
         max_fps: int = 60,
@@ -27,11 +29,13 @@ class SimulatorWindow:
 
         Args:
             camera: Camera that the scene is viewed through.
+            controls: Input device of the user.
             width: Window width in pixels.
             height: Window height in pixels.
             max_fps: Upper limit of drawn frames per second.
         """
         self._camera = camera
+        self._controls = controls
         self._width = width
         self._height = height
         self._max_fps = max_fps
@@ -51,10 +55,9 @@ class SimulatorWindow:
             logger.info("Window closed")
 
     def _move_camera(self) -> None:
-        if rl.is_mouse_button_down(rl.MouseButton.MOUSE_BUTTON_LEFT):
-            drag = rl.get_mouse_delta()
-            self._camera.drag(drag.x, drag.y)
-        self._camera.zoom(rl.get_mouse_wheel_move())
+        motion = self._controls.read_camera_motion(rl.get_frame_time())
+        self._camera.orbit(motion.right, motion.up)
+        self._camera.zoom(motion.zoom)
 
     def _draw_frame(self) -> None:
         rl.begin_drawing()

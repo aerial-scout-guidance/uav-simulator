@@ -3,7 +3,7 @@
 import pyray as rl
 
 
-def to_raylib(x: float, y: float, z: float) -> rl.Vector3:
+def to_raylib_axes(x: float, y: float, z: float) -> rl.Vector3:
     """Convert a point from world axes (z up) to raylib axes (y up).
 
     Args:

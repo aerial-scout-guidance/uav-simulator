@@ -4,7 +4,7 @@ import math
 
 import pyray as rl
 
-from uavsim.viewer.axes import to_raylib
+from uavsim.viewer.axes import to_raylib_axes
 
 FIELD_OF_VIEW_DEG = 45.0
 RADIANS_PER_PIXEL = 0.005
@@ -69,16 +69,16 @@ class OrbitCamera:
         distance = self._distance * ZOOM_PER_WHEEL_STEP**steps
         self._distance = min(max(distance, MIN_DISTANCE), MAX_DISTANCE)
 
-    def to_raylib(self) -> rl.Camera3D:
+    def build_camera(self) -> rl.Camera3D:
         """Build the raylib camera for the current position.
 
         Returns:
             Perspective camera in raylib axes.
         """
         return rl.Camera3D(
-            to_raylib(*self.position),
-            to_raylib(*self._target),
-            to_raylib(0.0, 0.0, 1.0),
+            to_raylib_axes(*self.position),
+            to_raylib_axes(*self._target),
+            to_raylib_axes(0.0, 0.0, 1.0),
             FIELD_OF_VIEW_DEG,
             rl.CameraProjection.CAMERA_PERSPECTIVE,
         )

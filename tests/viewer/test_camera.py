@@ -44,7 +44,7 @@ def test_zoom_is_limited(steps: float, distance: float) -> None:
 def test_raylib_camera_uses_y_as_up_axis() -> None:
     camera = OrbitCamera(100.0)
     x, y, z = camera.position
-    converted = camera.to_raylib()
+    converted = camera.build_camera()
 
     assert converted.position.x == pytest.approx(x, abs=1e-4)
     assert converted.position.y == pytest.approx(z, abs=1e-4)

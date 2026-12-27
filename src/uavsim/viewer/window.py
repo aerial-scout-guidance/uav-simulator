@@ -59,7 +59,7 @@ class SimulatorWindow:
     def _draw_frame(self) -> None:
         rl.begin_drawing()
         rl.clear_background(rl.SKYBLUE)
-        rl.begin_mode_3d(self._camera.to_raylib())
+        rl.begin_mode_3d(self._camera.build_camera())
         rl.draw_grid(GRID_CELLS, GRID_CELL_SIZE)
         rl.end_mode_3d()
         rl.draw_fps(10, 10)

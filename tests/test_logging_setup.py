@@ -12,13 +12,15 @@ from uavsim.logging_setup import configure_logging
 
 
 @contextmanager
-def configured_logging(log_dir: Path, level: int = logging.INFO) -> Generator[Path]:
+def configured_logging(
+    log_dir: Path, console_level: int = logging.INFO
+) -> Generator[Path]:
     """Configure logging without the handlers that pytest adds for each test."""
     root = logging.getLogger()
     pytest_handlers, pytest_level = root.handlers[:], root.level
     root.handlers.clear()
     try:
-        yield configure_logging(log_dir, level)
+        yield configure_logging(log_dir, console_level)
     finally:
         for handler in root.handlers:
             handler.close()
@@ -47,15 +49,17 @@ def test_messages_start_in_the_same_column(tmp_path: Path) -> None:
     assert first.index("message") == second.index("message")
 
 
-def test_entries_below_level_are_skipped(tmp_path: Path) -> None:
-    with configured_logging(tmp_path, logging.WARNING) as log_file:
-        logging.getLogger("demo").info("hidden")
-        logging.getLogger("demo").warning("shown")
+def test_console_hides_entries_that_file_keeps(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    with configured_logging(tmp_path) as log_file:
+        logging.getLogger("demo").debug("details")
+        logging.getLogger("demo").info("milestone")
 
-    text = log_file.read_text("utf-8")
-
-    assert "hidden" not in text
-    assert "shown" in text
+    console = capsys.readouterr().err
+    assert "details" not in console
+    assert "milestone" in console
+    assert "details" in log_file.read_text("utf-8")
 
 
 @pytest.mark.parametrize("is_terminal", [True, False])

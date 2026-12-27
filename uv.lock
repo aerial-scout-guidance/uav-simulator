@@ -656,10 +656,20 @@ wheels = [
 ]
 
 [[package]]
+name = "types-colorama"
+version = "0.4.15.20261216"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/ef/95/582868a0fb6e03e93f1576f3e296a6a07171afa7bcca91d5c26ee1265b4d/types_colorama-0.4.15.20261216.tar.gz", hash = "sha256:adc5c63dc3942cc4b45cdae832b87f25ec629998660937316e73321b0d7c20bb", size = 10782, upload-time = "2026-12-16T12:57:44.331Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/08/26/fb27a0bb86b4fb48c07ee53f0da3f9761b05d0fd99348f33b7ac38491650/types_colorama-0.4.15.20261216-py3-none-any.whl", hash = "sha256:f86423895475e256667cc354c38d223815f85db52e9de420dc4a2897d5284d4c", size = 10789, upload-time = "2026-12-16T12:57:43.676Z" },
+]
+
+[[package]]
 name = "uavsim"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "colorama" },
     { name = "numpy" },
     { name = "raylib" },
 ]
@@ -675,10 +685,12 @@ dev = [
     { name = "pytest-timeout" },
     { name = "pytest-xdist" },
     { name = "ruff" },
+    { name = "types-colorama" },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "colorama", specifier = ">=0.4.6" },
     { name = "numpy", specifier = ">=2.5.5" },
     { name = "raylib", specifier = ">=6.2.0.0" },
 ]
@@ -694,4 +706,5 @@ dev = [
     { name = "pytest-timeout", specifier = ">=2.4.0" },
     { name = "pytest-xdist", specifier = ">=3.9.0" },
     { name = "ruff", specifier = ">=0.17.7" },
+    { name = "types-colorama", specifier = ">=0.4.15.20261216" },
 ]

@@ -62,6 +62,8 @@ markers = [
 [tool.coverage.run]
 branch = true
 source = ["uavsim"]
+# These need an open window, so only the `render` smoke test runs them.
+omit = ["*/viewer/main.py", "*/viewer/window.py"]
 
 [tool.coverage.report]
 fail_under = 80

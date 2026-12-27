@@ -18,6 +18,7 @@ def configured_logging(
     """Configure logging without the handlers that pytest adds for each test."""
     root = logging.getLogger()
     pytest_handlers, pytest_level = root.handlers[:], root.level
+    excepthook = sys.excepthook
     root.handlers.clear()
     try:
         yield configure_logging(log_dir, console_level)
@@ -26,6 +27,7 @@ def configured_logging(
             handler.close()
         root.handlers[:] = pytest_handlers
         root.setLevel(pytest_level)
+        sys.excepthook = excepthook
 
 
 def test_file_entry_splits_into_columns(tmp_path: Path) -> None:
@@ -75,3 +77,22 @@ def test_only_terminal_gets_colors(
 
     assert ("\033[31m" in capsys.readouterr().err) is is_terminal
     assert "\033" not in log_file.read_text("utf-8")
+
+
+def test_crash_is_recorded_with_its_cause(tmp_path: Path) -> None:
+    error = ValueError("broken map")
+    with configured_logging(tmp_path) as log_file:
+        sys.excepthook(ValueError, error, error.__traceback__)
+
+    text = log_file.read_text("utf-8")
+    assert "CRITICAL" in text
+    assert "ValueError: broken map" in text
+
+
+def test_stopping_by_the_user_is_not_a_crash(tmp_path: Path) -> None:
+    with configured_logging(tmp_path) as log_file:
+        sys.excepthook(KeyboardInterrupt, KeyboardInterrupt(), None)
+
+    text = log_file.read_text("utf-8")
+    assert "Stopped by the user" in text
+    assert "CRITICAL" not in text

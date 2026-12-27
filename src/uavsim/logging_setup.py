@@ -5,14 +5,17 @@ import logging
 import sys
 import time
 from pathlib import Path
+from types import TracebackType
 from typing import override
 
 import colorama
 
-ENTRY_FORMAT = "%(asctime)s.%(msecs)03d | %(levelname)-8s | %(name)-20s | %(message)s"
+ENTRY_FORMAT = "%(asctime)s.%(msecs)03d | %(levelname)-8s | %(name)-32s | %(message)s"
 TIME_FORMAT = "%Y-%m-%d %H:%M:%S"
 FILE_NAME_FORMAT = "%Y-%m-%d_%H-%M-%S.log"
 PACKAGE_PREFIX = "uavsim."
+
+logger = logging.getLogger(__name__)
 
 RESET = "\033[0m"
 LEVEL_COLORS = {
@@ -53,8 +56,8 @@ class ColorFormatter(EntryFormatter):
 def configure_logging(log_dir: Path, console_level: int = logging.INFO) -> Path:
     """Send log records of the whole program to the console and to a new file.
 
-    The file gets every entry, also the ones that the console hides. Call it once,
-    at the start of an entry point.
+    The file gets every entry, also the ones that the console hides. An error that
+    stops the program is recorded too. Call it once, at the start of an entry point.
 
     Args:
         log_dir: Directory for log files; created when it does not exist.
@@ -76,4 +79,16 @@ def configure_logging(log_dir: Path, console_level: int = logging.INFO) -> Path:
     file.setFormatter(EntryFormatter())
 
     logging.basicConfig(level=logging.DEBUG, handlers=[console, file])
+    sys.excepthook = _log_crash
     return log_file
+
+
+def _log_crash(
+    error_type: type[BaseException],
+    error: BaseException,
+    traceback: TracebackType | None,
+) -> None:
+    if issubclass(error_type, KeyboardInterrupt):
+        logger.info("Stopped by the user")
+        return
+    logger.critical("Program crashed", exc_info=(error_type, error, traceback))

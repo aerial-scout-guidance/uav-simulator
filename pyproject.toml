@@ -6,7 +6,10 @@ readme = "README.md"
 license = "AGPL-3.0-only"
 license-files = ["LICENSE"]
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "numpy>=2.5.5",
+    "raylib>=6.2.0.0",
+]
 
 [dependency-groups]
 dev = [
@@ -27,6 +30,9 @@ build-backend = "uv_build"
 
 [tool.uv]
 required-version = "==0.14.0"
+
+[project.scripts]
+uavsim-viewer = "uavsim.viewer.main:main"
 
 # ==============================================================================
 # TESTING (PYTEST + COVERAGE)
@@ -142,6 +148,7 @@ style = "google"
 arg-type-hints-in-docstring = false
 check-return-types = false
 check-yield-types = false
+allow-init-docstring = true
 
 # ==============================================================================
 # TYPE CHECKING (PYREFLY)

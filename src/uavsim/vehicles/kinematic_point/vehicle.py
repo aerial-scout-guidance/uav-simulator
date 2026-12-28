@@ -38,7 +38,7 @@ class KinematicPoint(Vehicle):
     @property
     @override
     def transform(self) -> Transform:
-        return Transform(self._position, Orientation.level(self._heading))
+        return Transform(self._position, Orientation.from_heading(self._heading))
 
     @override
     def steer(self, control_input: ControlInput) -> None:

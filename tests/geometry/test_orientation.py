@@ -10,8 +10,8 @@ HALF = math.sqrt(0.5)
 
 
 @pytest.mark.parametrize("heading", [0.0, 1.0, -2.0, 3.1])
-def test_level_orientation_keeps_heading(heading: float) -> None:
-    assert Orientation.level(heading).heading == pytest.approx(heading)
+def test_orientation_from_heading_keeps_it(heading: float) -> None:
+    assert Orientation.from_heading(heading).heading == pytest.approx(heading)
 
 
 def test_roll_does_not_change_heading() -> None:

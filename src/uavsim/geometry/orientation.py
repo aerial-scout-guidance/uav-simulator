@@ -37,7 +37,7 @@ class Orientation:
             raise ValueError(msg)
 
     @classmethod
-    def level(cls, heading: float) -> Self:
+    def from_heading(cls, heading: float) -> Self:
         """Create the orientation of a vehicle that does not tilt.
 
         Args:

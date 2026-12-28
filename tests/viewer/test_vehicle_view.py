@@ -14,8 +14,8 @@ CENTRE = Position(0.0, 0.0, 0.0)
 
 @pytest.mark.parametrize("progress", [0.0, 0.25, 1.0])
 def test_blend_moves_and_turns_evenly(progress: float) -> None:
-    start = Transform(CENTRE, Orientation.level(0.0))
-    end = Transform(Position(4.0, -2.0, 8.0), Orientation.level(0.4))
+    start = Transform(CENTRE, Orientation.from_heading(0.0))
+    end = Transform(Position(4.0, -2.0, 8.0), Orientation.from_heading(0.4))
     transform = blend_transforms(start, end, progress)
 
     assert transform.position == Position(4 * progress, -2 * progress, 8 * progress)
@@ -23,8 +23,8 @@ def test_blend_moves_and_turns_evenly(progress: float) -> None:
 
 
 def test_blend_turns_the_short_way_past_the_half_turn() -> None:
-    before = Transform(CENTRE, Orientation.level(math.pi - 0.1))
-    after = Transform(CENTRE, Orientation.level(-math.pi + 0.1))
+    before = Transform(CENTRE, Orientation.from_heading(math.pi - 0.1))
+    after = Transform(CENTRE, Orientation.from_heading(-math.pi + 0.1))
     heading = blend_transforms(before, after, 0.5).orientation.heading
 
     assert abs(heading) == pytest.approx(math.pi)

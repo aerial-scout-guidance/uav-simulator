@@ -9,7 +9,7 @@ import numpy as np
 
 from uavsim.terrain.generators.base import TerrainGenerator
 from uavsim.terrain.model import Terrain
-from uavsim.validation import require_positive
+from uavsim.utils.validation import require_positive_values
 
 logger = logging.getLogger(__name__)
 
@@ -40,10 +40,12 @@ class GaussianHillGenerator(TerrainGenerator):
             ValueError: If a dimension is not positive, `size` is not a multiple of
                 `spacing` or the summit position is not finite.
         """
-        require_positive("size", self.size)
-        require_positive("spacing", self.spacing)
-        require_positive("peak_height", self.peak_height)
-        require_positive("radius", self.radius)
+        require_positive_values(
+            size=self.size,
+            spacing=self.spacing,
+            peak_height=self.peak_height,
+            radius=self.radius,
+        )
         if not math.isclose(self._cells * self.spacing, self.size):
             msg = (
                 f"size must be a multiple of spacing, "

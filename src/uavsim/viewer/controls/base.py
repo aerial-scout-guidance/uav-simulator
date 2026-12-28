@@ -4,6 +4,8 @@ from abc import abstractmethod
 from dataclasses import dataclass
 from typing import Protocol
 
+from uavsim.vehicles.base.control_input import ControlInput
+
 
 @dataclass(frozen=True)
 class CameraMotion:
@@ -32,6 +34,18 @@ class Controls(Protocol):
 
         Returns:
             Camera movement for this frame.
+
+        Raises:
+            NotImplementedError: If the device does not define this method.
+        """
+        raise NotImplementedError
+
+    @abstractmethod
+    def read_control_input(self) -> ControlInput:
+        """Read how the user flies the vehicle.
+
+        Returns:
+            Flight input at this moment.
 
         Raises:
             NotImplementedError: If the device does not define this method.

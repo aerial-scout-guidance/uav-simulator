@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from uavsim.logging_setup import configure_logging
+from uavsim.utils.logging_setup import configure_logging
 
 
 @contextmanager

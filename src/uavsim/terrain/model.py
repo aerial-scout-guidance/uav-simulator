@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import NDArray
 
-from uavsim.validation import require_positive
+from uavsim.utils.validation import require_positive_values
 
 GRID_DIMENSIONS = 2
 MIN_NODES_PER_SIDE = 2
@@ -38,7 +38,7 @@ class Terrain:
         if not np.isfinite(heights).all():
             msg = "heights must be finite"
             raise ValueError(msg)
-        require_positive("spacing", self.spacing)
+        require_positive_values(spacing=self.spacing)
         heights.setflags(write=False)
         object.__setattr__(self, "heights", heights)
 

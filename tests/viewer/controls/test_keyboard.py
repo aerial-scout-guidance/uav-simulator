@@ -5,6 +5,7 @@ from dataclasses import astuple
 import pyray as rl
 import pytest
 
+from uavsim.vehicles.base.control_input import ControlInput
 from uavsim.viewer.controls.base import CameraMotion
 from uavsim.viewer.controls.keyboard import (
     ORBIT_SPEED,
@@ -105,6 +106,27 @@ def test_scene_follows_mouse_and_wheel_zooms(user_input: FakeInput) -> None:
     assert motion.right < 0.0
     assert motion.up > 0.0
     assert motion.zoom == 1.0
+
+
+@pytest.mark.parametrize(
+    ("key", "control_input"),
+    [
+        (rl.KeyboardKey.KEY_W, ControlInput(forward=1.0)),
+        (rl.KeyboardKey.KEY_S, ControlInput(forward=-1.0)),
+        (rl.KeyboardKey.KEY_A, ControlInput(left=1.0)),
+        (rl.KeyboardKey.KEY_D, ControlInput(left=-1.0)),
+        (rl.KeyboardKey.KEY_SPACE, ControlInput(up=1.0)),
+        (rl.KeyboardKey.KEY_LEFT_SHIFT, ControlInput(up=-1.0)),
+        (rl.KeyboardKey.KEY_Q, ControlInput(turn_left=1.0)),
+        (rl.KeyboardKey.KEY_E, ControlInput(turn_left=-1.0)),
+    ],
+)
+def test_flight_keys(
+    user_input: FakeInput, key: int, control_input: ControlInput
+) -> None:
+    user_input.keys = {key}
+
+    assert KeyboardControls(KeyboardMapping()).read_control_input() == control_input
 
 
 def test_no_key_has_two_meanings() -> None:

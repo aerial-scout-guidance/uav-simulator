@@ -6,6 +6,7 @@ from typing import override
 
 import pyray as rl
 
+from uavsim.vehicles.base.control_input import ControlInput
 from uavsim.viewer.controls.base import CameraMotion, Controls
 
 RADIANS_PER_PIXEL = 0.005
@@ -20,6 +21,14 @@ class KeyboardMapping:
     Every key belongs here, so that one key never gets two meanings.
     """
 
+    fly_forward: tuple[int, ...] = (rl.KeyboardKey.KEY_W,)
+    fly_back: tuple[int, ...] = (rl.KeyboardKey.KEY_S,)
+    fly_left: tuple[int, ...] = (rl.KeyboardKey.KEY_A,)
+    fly_right: tuple[int, ...] = (rl.KeyboardKey.KEY_D,)
+    fly_up: tuple[int, ...] = (rl.KeyboardKey.KEY_SPACE,)
+    fly_down: tuple[int, ...] = (rl.KeyboardKey.KEY_LEFT_SHIFT,)
+    turn_left: tuple[int, ...] = (rl.KeyboardKey.KEY_Q,)
+    turn_right: tuple[int, ...] = (rl.KeyboardKey.KEY_E,)
     camera_left: tuple[int, ...] = (rl.KeyboardKey.KEY_LEFT,)
     camera_right: tuple[int, ...] = (rl.KeyboardKey.KEY_RIGHT,)
     camera_up: tuple[int, ...] = (rl.KeyboardKey.KEY_UP,)
@@ -62,6 +71,16 @@ class KeyboardControls(Controls):
             right -= drag.x * RADIANS_PER_PIXEL
             up += drag.y * RADIANS_PER_PIXEL
         return CameraMotion(right, up, zoom + rl.get_mouse_wheel_move())
+
+    @override
+    def read_control_input(self) -> ControlInput:
+        keys = self._mapping
+        return ControlInput(
+            forward=self._direction(keys.fly_forward, keys.fly_back),
+            left=self._direction(keys.fly_left, keys.fly_right),
+            up=self._direction(keys.fly_up, keys.fly_down),
+            turn_left=self._direction(keys.turn_left, keys.turn_right),
+        )
 
     def _direction(self, positive: tuple[int, ...], negative: tuple[int, ...]) -> int:
         return self._is_down(positive) - self._is_down(negative)

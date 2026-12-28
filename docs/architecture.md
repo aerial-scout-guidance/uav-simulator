@@ -21,13 +21,13 @@ flowchart TB
 
     subgraph simulation["simulation · no graphics, input or learning"]
         world["World<br/>everything that exists in the simulation"]
-        drone["Drone<br/>state and dynamics"]
+        vehicles["Vehicle<br/>kinematic point, drone with real physics (planned)"]
         generators["TerrainGenerator<br/>Gaussian hill, procedural*, external data*"]
         terrain["Terrain<br/>height grid"]
     end
 
     world --> terrain
-    world -.-> drone
+    world -->|moves| vehicles
     generators -->|creates| terrain
     viewer -->|builds and reads| simulation
     learning -.->|runs| simulation
@@ -41,9 +41,9 @@ flowchart TB
     classDef ready fill:#d3f0dc,stroke:#2b8a4b,color:#10331d
     classDef wip fill:#ffe9b8,stroke:#b87a00,color:#402b00
     classDef planned fill:#eceff3,stroke:#6b7685,color:#2b323b,stroke-dasharray:5 4
-    class world,terrain,generators,l1 ready
+    class world,vehicles,terrain,generators,l1 ready
     class viewer,l2 wip
-    class drone,learning,l3 planned
+    class learning,l3 planned
 ```
 
 Arrows point from the part that uses another to the part being used. Classes marked
@@ -56,15 +56,20 @@ It will be properly designed and implemented later, so it is not described here.
 
 | Component | Responsibility |
 | --- | --- |
-| `World` | Holds the state of the simulation. For now it is only the terrain. |
+| `World` | Holds the terrain and the vehicles and moves time forward. Keeps the vehicles above the ground and on the map. Knows neither their physics nor their commands. |
+| `Vehicle` | Interface for everything that moves. Each vehicle contains its own state, physics and command. |
+| `ControlInput` | Flight input from -1 to 1, the same for every device and vehicle. Each vehicle turns it into its own command. |
+| `KinematicPoint` | The only vehicle for now, a stand-in for the drone. It has no mass and flies exactly at the requested velocity. |
+| `geometry` | `Position`, `Orientation` and both together as `Transform`. Used by everything that has a place in the world. |
 | `Terrain` | Ground as an immutable grid of heights. Answers "how high is the ground here?" and "is this point on the map?". |
 | `TerrainGenerator` | Interface for creating a `Terrain`. Each source of terrain is a separate class. |
 | `logging_setup` | Console and file logging, configured once by the entry point. |
 
 ## Time
 
-The world does not change over time yet. Once the drone is added, the simulation will
-advance in fixed time steps, independent of the frame rate.
+`World.step()` moves the simulation forward by one fixed time step (0.01 s by
+default), independent of the frame rate. Whoever runs the simulation decides when to call
+it: the viewer keeps up with real time, training can run as fast as possible.
 
 ## Principles
 
@@ -73,18 +78,21 @@ advance in fixed time steps, independent of the frame rate.
    `uv run lint-imports` to check them locally.
 2. **Parts are passed in, not created inside.** The entry point builds the objects and
    hands them over through constructors, so each can be replaced or tested alone.
-3. **Interfaces only where there are variants.** Terrain sources have one;
-   other classes stay concrete until a second variant is needed.
+3. **Interfaces only where there are variants.** Terrain sources and vehicles have
+   one; other classes stay concrete until a second variant is needed.
 4. **Data is separate from how it is made and shown.** `Terrain` knows neither its
    generator nor its mesh.
-5. **One set of units and axes.** SI units and radians; x points east, y north and z up.
+5. **Physics belongs to the vehicle, the environment to the world.** Mass, thrust and
+   limits are part of a vehicle. Terrain, time and later wind are shared by all of them.
+6. **A person and an agent steer in the same way.** Both use `ControlInput` or the command
+   of the vehicle, so recorded flights of a person can be used for learning.
+7. **One set of units and axes.** SI units and radians; x points east, y north and z up.
    Code that needs other axes, such as a graphics library, converts at its own boundary.
-6. **Results are repeatable.** This applies from the first moving or random element: a
-   fixed time step and seeded randomness, so the same seed and actions always give the
-   same run.
+8. **Results are repeatable.** The time step is fixed, so the same commands always give the
+   same run. Future random elements must use a seed.
 
 ## Extending
 
 - **New terrain source:** add a `TerrainGenerator` in `terrain/generators/`.
-- **New object in the world:** add its state and behaviour to the simulation, without any
-  drawing code.
+- **New vehicle or physics model:** add a folder in `vehicles/` with the `Vehicle` and
+  its command. `World` does not change.

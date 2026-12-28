@@ -1,27 +1,34 @@
 # Decision records
 
-Short records of design decisions and resolutions of gaps or errata in the source papers. They feed directly into the thesis, so every non-obvious choice the implementation depends on gets one.
+Short notes on what we decided, when and why, so that we still know it when we write the
+thesis. There are no statuses and no approval process: a record in `main` is what we
+currently do.
 
 ## When to write one
 
-- A paper leaves a parameter unspecified or contains an inconsistency and the code needs a value.
-- A design choice affects several modules or the comparison of methods (conventions, time step, observation representation).
-- A supervisor question has been answered.
+- We choose something that affects many parts of the code or the results.
+- A paper leaves out a value or contradicts itself, and we have to pick one.
+- The supervisors answer a question.
+
+If you would not wonder about it in half a year, skip it.
 
 ## How
 
-1. Discuss in an issue created from the **Decision** template.
-2. Copy `0000-template.md` to `NNNN-short-title.md` with the next free number.
-3. Link the record from the issue, the PR and the code that implements it (see below).
+1. Copy `0000-template.md` to `NNNN-short-title.md` with the next free number.
+2. Fill it in with a few plain sentences per section. Half a page is enough.
+3. Add it in the same PR as the code it describes.
 
-Records are not edited after acceptance; a changed decision gets a new record that supersedes the old one.
+In code and issues, refer to a record as `ADR-NNNN`, so that `git grep ADR-NNNN` finds
+every place that depends on it.
 
-## Referencing
+## Changing a decision
 
-A record is referred to as `ADR-NNNN`, where `NNNN` is its file number. Use exactly this form everywhere so that `git grep ADR-0003` finds every place that depends on a decision.
+Edit the record so that it describes what we do now, and add a line under **Edits** with
+the date, what changed and why. Git keeps the old version.
 
-- **Issue:** the Decision issue links the record file once it exists.
-- **PR:** the *Decisions* section of the PR template lists the records the PR adds, implements or supersedes.
-- **Code:** one comment at the place that implements the decision, e.g. `# ADR-0003: fixed dt = 0.01 s` (or the docstring of the function). A `TODO(decision)` is replaced by this reference once the record is accepted.
-- **Records:** a new record that replaces an old one names it in its *Supersedes* field, and the old record's status is changed to `superseded by ADR-NNNN`. This status change is the only edit allowed on an accepted record.
-- **Commits:** optional, `ADR-NNNN` in the message body when a commit implements a decision.
+Before merging the change:
+
+- find the code that depends on it with `git grep ADR-NNNN` and update it;
+- run the tests;
+- check whether earlier results, recordings or trained agents are still valid. If not, say
+  so in the note.

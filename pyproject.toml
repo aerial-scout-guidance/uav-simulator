@@ -6,7 +6,11 @@ readme = "README.md"
 license = "AGPL-3.0-only"
 license-files = ["LICENSE"]
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "colorama>=0.4.6",
+    "numpy>=2.5.5",
+    "raylib>=6.2.0.0",
+]
 
 [dependency-groups]
 dev = [
@@ -19,6 +23,7 @@ dev = [
     "pytest-timeout>=2.4.0",
     "pytest-xdist>=3.9.0",
     "ruff>=0.17.7",
+    "types-colorama>=0.4.15.20261216",
 ]
 
 [build-system]
@@ -27,6 +32,9 @@ build-backend = "uv_build"
 
 [tool.uv]
 required-version = "==0.14.0"
+
+[project.scripts]
+uavsim-viewer = "uavsim.viewer.main:main"
 
 # ==============================================================================
 # TESTING (PYTEST + COVERAGE)
@@ -54,6 +62,8 @@ markers = [
 [tool.coverage.run]
 branch = true
 source = ["uavsim"]
+# These need an open window, so only the `render` smoke test runs them.
+omit = ["*/viewer/main.py", "*/viewer/window.py"]
 
 [tool.coverage.report]
 fail_under = 80
@@ -142,6 +152,7 @@ style = "google"
 arg-type-hints-in-docstring = false
 check-return-types = false
 check-yield-types = false
+allow-init-docstring = true
 
 # ==============================================================================
 # TYPE CHECKING (PYREFLY)
@@ -170,3 +181,15 @@ unused-ignore = "error"
 [tool.importlinter]
 root_packages = ["uavsim"]
 include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Only the viewer may import the viewer"
+type = "protected"
+protected_modules = ["uavsim.viewer"]
+allowed_importers = []
+
+[[tool.importlinter.contracts]]
+name = "Only the viewer may use raylib"
+type = "protected"
+protected_modules = ["pyray", "raylib"]
+allowed_importers = ["uavsim.viewer"]

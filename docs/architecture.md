@@ -86,8 +86,13 @@ it: the viewer keeps up with real time, training can run as fast as possible.
    limits are part of a vehicle. Terrain, time and later wind are shared by all of them.
 6. **A person and an agent steer in the same way.** Both use `ControlInput` or the command
    of the vehicle, so recorded flights of a person can be used for learning.
-7. **One set of units and axes.** SI units and radians; x points east, y north and z up.
-   Code that needs other axes, such as a graphics library, converts at its own boundary.
+7. **One set of units and axes.** SI units and radians. Field names show which axes a
+   value uses:
+   - `x`, `y`, `z`: axes of the world, pointing east, north and up (ENU);
+   - `forward`, `left`, `up`: axes of the vehicle, which turn together with it (FLU).
+
+   `Orientation` links the two. Data in other axes, such as those of a graphics library or
+   an autopilot, is converted where it enters or leaves the program.
 8. **Results are repeatable.** The time step is fixed, so the same commands always give the
    same run. Future random elements must use a seed.
 

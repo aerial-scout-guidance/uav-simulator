@@ -97,6 +97,25 @@ def test_same_commands_give_the_same_flight() -> None:
     assert points[0].transform == points[1].transform
 
 
+def test_many_steps_at_once_equal_single_steps() -> None:
+    command = KinematicPointCommand(forward=20.0, up=-3.0, yaw_rate=1.0)
+    at_once, one_by_one = make_point(), make_point()
+    at_once.set_command(command)
+    one_by_one.set_command(command)
+    World(FLAT, {"point": at_once}).step(count=500)
+    world = World(FLAT, {"point": one_by_one})
+    for _ in range(500):
+        world.step()
+
+    assert at_once.transform == one_by_one.transform
+
+
+@pytest.mark.parametrize("count", [0, -1])
+def test_wrong_number_of_steps_is_rejected(count: int) -> None:
+    with pytest.raises(ValueError, match="count must be at least 1"):
+        World(FLAT, {}).step(count)
+
+
 def test_start_under_the_ground_is_rejected() -> None:
     with pytest.raises(ValueError, match="scout must start above the ground"):
         World(FLAT, {"scout": make_point(z=-0.1)})

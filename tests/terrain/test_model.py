@@ -55,6 +55,40 @@ def test_point_off_the_terrain_is_rejected(
         terrain.height(x, y)
 
 
+@given(
+    points=st.lists(
+        st.tuples(st.floats(-10.0, 10.0), st.floats(-5.0, 5.0)), min_size=1, max_size=50
+    )
+)
+def test_many_points_give_the_same_heights_as_single_ones(
+    points: list[tuple[float, float]],
+) -> None:
+    terrain = Terrain(HEIGHTS, spacing=10.0)
+    x, y = np.array(points).T
+    expected = [terrain.height(*point) for point in points]
+
+    assert terrain.heights_at(x, y) == pytest.approx(np.array(expected))
+
+
+def test_many_points_keep_their_shape(terrain: Terrain) -> None:
+    x, y = np.meshgrid([-10.0, 0.0, 10.0], [-5.0, 5.0])
+
+    assert np.array_equal(terrain.heights_at(x, y), HEIGHTS)
+
+
+@pytest.mark.parametrize("x", [10.1, math.nan])
+def test_one_of_many_points_off_the_terrain_is_rejected(
+    terrain: Terrain, x: float
+) -> None:
+    with pytest.raises(ValueError, match="1 of 2 points lie off the terrain"):
+        terrain.heights_at(np.array([0.0, x]), np.zeros(2))
+
+
+def test_different_shapes_are_rejected(terrain: Terrain) -> None:
+    with pytest.raises(ValueError, match="same shape"):
+        terrain.heights_at(np.zeros(3), np.zeros(2))
+
+
 def test_heights_are_a_read_only_copy() -> None:
     heights = np.zeros((2, 2))
     terrain = Terrain(heights, spacing=1.0)

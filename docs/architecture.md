@@ -1,7 +1,8 @@
 # Architecture
 
 High-level design of the simulator: its main parts, how they depend on each other and
-the rules that keep them apart. Details live in the docstrings.
+the rules that keep them apart. Details live in the docstrings, and the reasons behind the
+main choices in [decision records](decisions/README.md).
 
 > [!NOTE]
 > The project is in development. This document describes its current state and near-term
@@ -71,6 +72,10 @@ It will be properly designed and implemented later, so it is not described here.
 default), independent of the frame rate. Whoever runs the simulation decides when to call
 it: the viewer keeps up with real time, training can run as fast as possible.
 
+An agent decides less often than the simulation moves. `World.step(count)` runs many steps
+with the same command, so the time between two decisions is always a multiple of the time
+step.
+
 ## Principles
 
 1. **Dependencies point towards the simulation.** Nothing outside `viewer` may import
@@ -86,14 +91,14 @@ it: the viewer keeps up with real time, training can run as fast as possible.
    limits are part of a vehicle. Terrain, time and later wind are shared by all of them.
 6. **A person and an agent steer in the same way.** Both use `ControlInput` or the command
    of the vehicle, so recorded flights of a person can be used for learning.
-7. **One set of units and axes.** SI units and radians. Field names show which axes a
+7. **One set of units and axes** (ADR-0001). SI units and radians. Field names show which axes a
    value uses:
    - `x`, `y`, `z`: axes of the world, pointing east, north and up (ENU);
    - `forward`, `left`, `up`: axes of the vehicle, which turn together with it (FLU).
 
    `Orientation` links the two. Data in other axes, such as those of a graphics library or
    an autopilot, is converted where it enters or leaves the program.
-8. **Results are repeatable.** The time step is fixed, so the same commands always give the
+8. **Results are repeatable** (ADR-0002). The time step is fixed, so the same commands always give the
    same run. Future random elements must use a seed.
 
 ## Extending

@@ -17,7 +17,7 @@ class World:
         self,
         terrain: Terrain,
         vehicles: Mapping[str, Vehicle],
-        time_step: float = 0.01,
+        time_step: float = 0.01,  # ADR-0002
     ) -> None:
         """Put the vehicles on the terrain.
 
@@ -59,11 +59,23 @@ class World:
         """Time that passes in one step, in seconds."""
         return self._time_step
 
-    def step(self) -> None:
-        """Move the world forward by one time step."""
-        for vehicle in self._vehicles.values():
-            vehicle.step(self._time_step)
-            self._stop_at_obstacles(vehicle)
+    def step(self, count: int = 1) -> None:
+        """Move the world forward; vehicles keep their last commands all that time.
+
+        Args:
+            count: Number of time steps, such as the steps between two decisions of an
+                agent.
+
+        Raises:
+            ValueError: If the number of steps is lower than 1.
+        """
+        if count < 1:
+            msg = f"count must be at least 1, got {count}"
+            raise ValueError(msg)
+        for _ in range(count):
+            for vehicle in self._vehicles.values():
+                vehicle.step(self._time_step)
+                self._stop_at_obstacles(vehicle)
 
     def _stop_at_obstacles(self, vehicle: Vehicle) -> None:
         position = vehicle.transform.position

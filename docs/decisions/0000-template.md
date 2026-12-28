@@ -1,24 +1,23 @@
 # ADR-NNNN. Title
 
-- **Status:** proposed | accepted | superseded by ADR-NNNN
-- **Supersedes:** ADR-NNNN (omit if none)
 - **Date:** YYYY-MM-DD
 - **Issue:** #
-- **Source:** paper / section / gap, supervisor brief, or internal
+- **Source:** paper and section, supervisors, measurement, or our own choice
 
 ## Context
 
-What problem needs a decision and why.
-
-## Options considered
-
-1. 
-2. 
+What we had to decide and why.
 
 ## Decision
 
-What was chosen.
+What we chose and the main reason.
 
 ## Consequences
 
-What this affects, what becomes easier or harder, what to revisit.
+What follows from it and when to look at it again.
+
+<!-- Add this section only when you change the record later.
+## Edits
+
+- YYYY-MM-DD: what changed and why; what was checked.
+-->

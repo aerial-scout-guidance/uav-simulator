@@ -13,7 +13,7 @@ MIN_NODES_PER_SIDE = 2
 
 @dataclass(frozen=True, eq=False)
 class Terrain:
-    """Ground given by heights on a regular grid, centred on the world origin.
+    """Ground given by heights on a regular grid, centred on the world origin (ADR-0003).
 
     Attributes:
         heights: Heights of the grid nodes in metres, indexed as `[iy, ix]`. Rows go
@@ -87,8 +87,46 @@ class Terrain:
         south_edge, north_edge = cell[:, 0] * (1 - east) + cell[:, 1] * east
         return float(south_edge * (1 - north) + north_edge * north)
 
+    def heights_at(
+        self, x: NDArray[np.float64], y: NDArray[np.float64]
+    ) -> NDArray[np.float64]:
+        """Interpolate the ground height at many points at once, like `height`.
+
+        Args:
+            x: Positions to the east in metres.
+            y: Positions to the north in metres, in an array of the same shape.
+
+        Returns:
+            Ground heights in metres, in an array of the same shape.
+
+        Raises:
+            ValueError: If the shapes differ or any point lies off the terrain.
+        """
+        if x.shape != y.shape:
+            msg = f"x and y must have the same shape, got {x.shape} and {y.shape}"
+            raise ValueError(msg)
+        inside = (np.abs(x) <= self.size_x / 2) & (np.abs(y) <= self.size_y / 2)
+        if not inside.all():
+            msg = f"{np.count_nonzero(~inside)} of {x.size} points lie off the terrain"
+            raise ValueError(msg)
+        rows, columns = self.heights.shape
+        ix, east = self._locate_many(x + self.size_x / 2, columns)
+        iy, north = self._locate_many(y + self.size_y / 2, rows)
+        south_edge = self.heights[iy, ix] * (1 - east) + self.heights[iy, ix + 1] * east
+        north_edge = (
+            self.heights[iy + 1, ix] * (1 - east) + self.heights[iy + 1, ix + 1] * east
+        )
+        return south_edge * (1 - north) + north_edge * north
+
     def _locate(self, offset: float, nodes: int) -> tuple[int, float]:
         position = offset / self.spacing
         # A point on the last node belongs to the last cell.
         cell = min(int(position), nodes - 2)
         return cell, position - cell
+
+    def _locate_many(
+        self, offsets: NDArray[np.float64], nodes: int
+    ) -> tuple[NDArray[np.intp], NDArray[np.float64]]:
+        positions = offsets / self.spacing
+        cells = np.minimum(positions.astype(np.intp), nodes - 2)
+        return cells, positions - cells
